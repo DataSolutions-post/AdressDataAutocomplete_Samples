@@ -1,0 +1,112 @@
+<div style="padding: 2rem; font-family: Arial, Helvetica, sans-serif;">
+  <h1>ADA Demo</h1>
+
+  <!-- Method selector -->
+  <select id="methodSelect" [(ngModel)]="selectedMethod" class="method-select">
+    <option [ngValue]="0">Hierarchical search</option>
+    <option [ngValue]="1">Inline search</option>
+    <option [ngValue]="2">Validation</option>
+  </select>
+
+  <!-- ========================= -->
+  <!-- HIERARCHICAL SEARCH -->
+  <!-- ========================= -->
+  <section *ngIf="selectedMethod === 0">
+    <h2>Hierarchical Search</h2>
+
+    <div class="autocomplete">
+      <input type="number"
+             [(ngModel)]="postCode"
+             (input)="searchPostCodes()"
+             placeholder="Post code (e.g. 1010)" />
+
+      <div class="autocomplete-list" *ngIf="postResults.length">
+        <div *ngFor="let r of postResults" class="autocomplete-item" (mousedown)="selectPostCode(r)">
+          <strong>{{ r.postCode }}</strong> {{ r.cityName }}
+        </div>
+      </div>
+    </div>
+
+    <div class="autocomplete">
+      <input [(ngModel)]="city"
+             (input)="searchCities()"
+             placeholder="City (e.g. Wien)" />
+
+      <div class="autocomplete-list" *ngIf="cityResults.length">
+        <div *ngFor="let r of cityResults" class="autocomplete-item" (mousedown)="selectCity(r)">
+          {{ r.postCode }} <strong>{{ r.cityName }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="autocomplete">
+      <input [(ngModel)]="street"
+             placeholder="Street"
+             (input)="searchStreets($event.target.value)" />
+
+      <div class="autocomplete-list" *ngIf="streets.length">
+        <div *ngFor="let s of streets" class="autocomplete-item" (mousedown)="selectStreet(s)">
+          {{ s.streetName }}
+        </div>
+      </div>
+    </div>
+
+    <div class="autocomplete">
+      <input [(ngModel)]="houseNumber"
+             placeholder="House number"
+             (input)="searchHouseNumbers($event.target.value)" />
+
+      <div class="autocomplete-list" *ngIf="houses.length">
+        <div *ngFor="let h of houses" class="autocomplete-item" (mousedown)="selectHouseNumber(h)">
+          {{ h.postCode }} {{ h.cityName }},
+          {{ h.streetName }} {{ h.houseNumber }}
+        </div>
+      </div>
+    </div>
+
+    <pre *ngIf="finalAddress">Your selected address: {{ finalAddress | json }}</pre>
+  </section>
+
+  <!-- ========================= -->
+  <!-- INLINE SEARCH -->
+  <!-- ========================= -->
+  <section *ngIf="selectedMethod === 1">
+    <h2>Inline Search</h2>
+
+    <div class="autocomplete">
+      <input [(ngModel)]="inlineQuery"
+             (input)="searchInline()"
+             placeholder="Street, city or postcode" />
+
+      <div class="autocomplete-list" *ngIf="inlineResults.length">
+        <div *ngFor="let r of inlineResults" class="autocomplete-item" (mousedown)="selectAddress(r)">
+          <strong>{{ r.streetName }} {{ r.houseNumber }}</strong><br />
+          {{ r.postCode }} {{ r.cityName }}
+        </div>
+      </div>
+    </div>
+    <pre *ngIf="finalAddress">Your selected address: {{ finalAddress | json }}</pre>
+  </section>
+
+  <!-- ========================= -->
+  <!-- VALIDATION -->
+  <!-- ========================= -->
+  <section *ngIf="selectedMethod === 2">
+    <h2>Validate Address</h2>
+
+    <div class="validate-form">
+      <input [(ngModel)]="validateForm.postCode" placeholder="Post code" />
+      <input [(ngModel)]="validateForm.cityName" placeholder="City" />
+      <input [(ngModel)]="validateForm.streetName" placeholder="Street" />
+      <input [(ngModel)]="validateForm.houseNumber" placeholder="House number" />
+
+      <button (click)="validate()">Validate</button>
+    </div>
+
+    <p *ngIf="validated">
+      ✅ {{ validated.postCode }} {{ validated.cityName }},
+      {{ validated.streetName }} {{ validated.houseNumber }},
+      PAC: {{ validated.pac}}
+    </p>
+  </section>
+</div>
